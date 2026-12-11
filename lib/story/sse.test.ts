@@ -25,6 +25,11 @@ test("should rebuild a line that arrives split across chunks", async () => {
   assert.equal(await run([line.slice(0, middle), line.slice(middle)]), "حكاية");
 });
 
+test("should fail the stream when the reply is cut off by max_tokens", async () => {
+  const cutOff = `data: ${JSON.stringify({ choices: [{ delta: { content: "" }, finish_reason: "length" }] })}\n\n`;
+  await assert.rejects(run([delta("Once upon a"), cutOff]), /cut off/);
+});
+
 test("should fail the stream when OpenRouter sends an error chunk", async () => {
   const error = `data: ${JSON.stringify({ error: { message: "Provider disconnected" }, choices: [] })}\n\n`;
   await assert.rejects(run([delta("Once"), error]), /Provider disconnected/);
