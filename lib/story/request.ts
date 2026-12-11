@@ -37,11 +37,11 @@ export function parseStoryRequest(body: unknown): ParseResult {
   return { ok: true, value: { language, spark: spark.trim(), turns: parsedTurns } };
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function isText(value: unknown, max: number): value is string {
+export function isText(value: unknown, max: number): value is string {
   return typeof value === "string" && value.trim().length > 0 && value.length <= max;
 }
 
