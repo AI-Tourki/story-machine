@@ -1,0 +1,45 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { LIMITS, parseStoryRequest } from "./request.ts";
+import { buildMessages } from "./prompt.ts";
+
+const validTurn = { scene: "A scene.", choices: ["Left", "Right"], picked: "Left" };
+
+test("should accept a first request with no turns and trim the spark", () => {
+  const result = parseStoryRequest({ language: "ar", spark: "  بحّار عجوز  ", turns: [] });
+  assert.deepEqual(result, { ok: true, value: { language: "ar", spark: "بحّار عجوز", turns: [] } });
+});
+
+test("should reject bodies that are not story requests", () => {
+  const bad = [
+    null,
+    [],
+    { language: "fr", spark: "x", turns: [] },
+    { language: "en", spark: "   ", turns: [] },
+    { language: "en", spark: "x".repeat(LIMITS.spark + 1), turns: [] },
+    { language: "en", spark: "x", turns: "nope" },
+    { language: "en", spark: "x", turns: Array(LIMITS.turns + 1).fill(validTurn) },
+    { language: "en", spark: "x", turns: [{ ...validTurn, picked: undefined }] },
+    { language: "en", spark: "x", turns: [{ ...validTurn, choices: ["a", "b", "c", "d"] }] },
+    { language: "en", spark: "x", turns: [{ ...validTurn, choices: [42] }] },
+  ];
+  for (const body of bad) {
+    assert.equal(parseStoryRequest(body).ok, false, JSON.stringify(body));
+  }
+});
+
+test("should build system, spark, then scene and pick for each turn", () => {
+  const messages = buildMessages({ language: "en", spark: "A lighthouse", turns: [validTurn] });
+  assert.deepEqual(
+    messages.map((m) => m.role),
+    ["system", "user", "assistant", "user"],
+  );
+  assert.match(messages[0].content, /English/);
+  assert.match(messages[1].content, /A lighthouse/);
+  assert.match(messages[3].content, /Left/);
+});
+
+test("should ask for Arabic when the language is ar", () => {
+  const [system] = buildMessages({ language: "ar", spark: "x", turns: [] });
+  assert.match(system.content, /Arabic/);
+});
