@@ -7,5 +7,17 @@
     "title": "Story Machine",
     "tagline": "Give a spark — a character, a place, a mood, a first line. Read a scene. Choose what happens next.",
     "switchLanguage": "العربية"
+  },
+  "story": {
+    "sparkLabel": "Your spark",
+    "sparkHint": "A character, a place, a mood, or a first line.",
+    "sparkPlaceholder": "A lighthouse keeper finds a letter dated fifty years in the future…",
+    "start": "Begin the story",
+    "writing": "Writing…",
+    "choose": "What happens next?",
+    "youChose": "You chose:",
+    "newStory": "New story",
+    "retry": "Try again",
+    "error": "The story got lost on the way. Please try again."
   }
 }

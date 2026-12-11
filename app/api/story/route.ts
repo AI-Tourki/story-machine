@@ -38,6 +38,8 @@ export async function POST(request: Request) {
         stream: true,
         max_tokens: 800,
         temperature: 0.9,
+        // Hidden reasoning counts against max_tokens and cut scenes off mid-sentence; a scene doesn't need it.
+        reasoning: { enabled: false },
       }),
       // If the reader leaves mid-scene, stop generating (and paying for) it.
       signal: request.signal,
