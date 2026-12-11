@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import type { Dictionary, Locale } from "@/app/[lang]/dictionaries";
 import { Button } from "@/components/ui/button";
 import { useStory } from "@/hooks/use-story";
@@ -8,7 +9,17 @@ import { StoryView } from "./story-view";
 
 type StoryMachineProps = { language: Locale; strings: Dictionary["story"] };
 
+const noSubscribe = () => () => {};
+
+// The server can't see a saved story, so it (and hydration) render the empty form; the session mounts after.
 export function StoryMachine({ language, strings }: StoryMachineProps) {
+  const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
+  if (!hydrated) return <SparkForm strings={strings} onStart={() => {}} />;
+  // key: switching language must load that language's story, not keep this one.
+  return <StorySession key={language} language={language} strings={strings} />;
+}
+
+function StorySession({ language, strings }: StoryMachineProps) {
   const story = useStory(language);
 
   if (!story.spark) return <SparkForm strings={strings} onStart={story.start} />;

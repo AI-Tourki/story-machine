@@ -3,16 +3,20 @@
 import { useEffect, useRef, useState } from "react";
 import { parseReply, type StoryReply } from "@/lib/story/reply";
 import type { StoryLanguage, Turn } from "@/lib/story/request";
+import { parseSavedStory, savedStoryKey, serializeStory } from "@/lib/story/saved";
 
 export type StoryStatus = "idle" | "writing" | "choosing" | "error";
 
 // Holds one story: the spark, the scenes already chosen through (turns), and the scene being written now.
+// Reads localStorage while rendering, so it must only run in the browser, after hydration.
 export function useStory(language: StoryLanguage) {
-  const [spark, setSpark] = useState<string | null>(null);
-  const [turns, setTurns] = useState<Turn[]>([]);
-  const [current, setCurrent] = useState<StoryReply | null>(null);
-  const [status, setStatus] = useState<StoryStatus>("idle");
+  const [saved] = useState(() => parseSavedStory(readStorage(savedStoryKey(language)), language));
+  const [spark, setSpark] = useState<string | null>(saved?.spark ?? null);
+  const [turns, setTurns] = useState<Turn[]>(saved?.turns ?? []);
+  const [current, setCurrent] = useState<StoryReply | null>(saved?.current ?? null);
+  const [status, setStatus] = useState<StoryStatus>(saved ? "choosing" : "idle");
   const inFlight = useRef<AbortController | null>(null);
+  const storageKey = savedStoryKey(language);
 
   // Leaving the page cancels the scene being written, so OpenRouter stops generating it.
   useEffect(() => () => inFlight.current?.abort(), []);
@@ -47,6 +51,8 @@ export function useStory(language: StoryLanguage) {
       if (reply.choices.length === 0) throw new Error("The model's reply had no choices");
       setCurrent(reply);
       setStatus("choosing");
+      // Saved only at a choice point: a refresh mid-scene returns here instead of re-requesting (and re-paying for) it.
+      writeStorage(storageKey, serializeStory({ spark: storySpark, turns: storyTurns, current: reply }));
     } catch (error) {
       if (controller.signal.aborted) return; // replaced by a newer request or the reader left
       console.error(error);
@@ -55,6 +61,7 @@ export function useStory(language: StoryLanguage) {
   }
 
   function start(newSpark: string) {
+    writeStorage(storageKey, null);
     setSpark(newSpark);
     setTurns([]);
     void write(newSpark, []);
@@ -73,6 +80,7 @@ export function useStory(language: StoryLanguage) {
 
   function reset() {
     inFlight.current?.abort();
+    writeStorage(storageKey, null);
     setSpark(null);
     setTurns([]);
     setCurrent(null);
@@ -80,4 +88,23 @@ export function useStory(language: StoryLanguage) {
   }
 
   return { spark, turns, current, status, start, choose, retry, reset };
+}
+
+// Storage is best-effort: it throws when full, disabled or blocked, and the story must keep working without it.
+function readStorage(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch (error) {
+    console.error(error);
+    return null;
+  }
+}
+
+function writeStorage(key: string, value: string | null) {
+  try {
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
+  } catch (error) {
+    console.error(error);
+  }
 }
