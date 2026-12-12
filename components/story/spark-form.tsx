@@ -32,6 +32,13 @@ export function SparkForm({ strings, onStart }: SparkFormProps) {
         maxLength={LIMITS.spark}
         placeholder={strings.sparkPlaceholder}
         aria-describedby="spark-hint"
+        onKeyDown={(event) => {
+          // Enter alone adds a line (a spark can be several); Cmd/Ctrl+Enter starts the story.
+          if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+            event.preventDefault();
+            event.currentTarget.form?.requestSubmit();
+          }
+        }}
         className="text-base md:text-base"
       />
       <Button type="submit" size="lg" className="h-11 self-start px-6">

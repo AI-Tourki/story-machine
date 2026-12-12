@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { parseReply, type StoryReply } from "@/lib/story/reply";
-import type { StoryLanguage, Turn } from "@/lib/story/request";
+import { isFinalScene, type StoryLanguage, type Turn } from "@/lib/story/request";
 import { parseSavedStory, savedStoryKey, serializeStory } from "@/lib/story/saved";
 
-export type StoryStatus = "idle" | "writing" | "choosing" | "error";
+export type StoryStatus = "idle" | "writing" | "choosing" | "ended" | "error";
 
 // Holds one story: the spark, the scenes already chosen through (turns), and the scene being written now.
 // Reads localStorage while rendering, so it must only run in the browser, after hydration.
@@ -19,7 +19,15 @@ export function useStory(language: StoryLanguage) {
   const storageKey = savedStoryKey(language);
 
   // Leaving the page cancels the scene being written, so OpenRouter stops generating it.
-  useEffect(() => () => inFlight.current?.abort(), []);
+  // pagehide covers reload and closing the tab, where React never unmounts: the cut-off stream is then ignored, not reported.
+  useEffect(() => {
+    const cancel = () => inFlight.current?.abort();
+    window.addEventListener("pagehide", cancel);
+    return () => {
+      window.removeEventListener("pagehide", cancel);
+      cancel();
+    };
+  }, []);
 
   // Never rejects: every failure ends in the "error" status, so callers can fire it without awaiting.
   async function write(storySpark: string, storyTurns: Turn[]) {
@@ -50,6 +58,12 @@ export function useStory(language: StoryLanguage) {
       }
 
       const reply = parseReply(text);
+      if (isFinalScene(storyTurns.length)) {
+        // shortcut: the ending isn't saved, so a reload returns to the last choice and writes the ending again.
+        setCurrent({ ...reply, choices: [] }); // any choices the model wrote anyway would lead to a rejected request
+        setStatus("ended");
+        return;
+      }
       if (reply.choices.length === 0) throw new Error("The model's reply had no choices");
       setCurrent(reply);
       setStatus("choosing");
