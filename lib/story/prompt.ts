@@ -1,5 +1,5 @@
 import { CHOICES_MARKER, MAX_CHOICES, MOODS, formatReply } from "./reply.ts";
-import type { StoryLanguage, StoryRequest } from "./request.ts";
+import { isFinalScene, type StoryLanguage, type StoryRequest } from "./request.ts";
 
 export type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
 
@@ -31,6 +31,9 @@ export function buildMessages({ language, spark, turns }: StoryRequest): ChatMes
   for (const turn of turns) {
     messages.push({ role: "assistant", content: formatReply(turn) });
     messages.push({ role: "user", content: `The reader chose: ${turn.picked}` });
+  }
+  if (isFinalScene(turns.length)) {
+    messages.at(-1)!.content += `\n\nThis is the final scene. Bring the story to a satisfying ending, and do not write ${CHOICES_MARKER} or any choices.`;
   }
   return messages;
 }

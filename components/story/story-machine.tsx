@@ -32,6 +32,11 @@ function StorySession({ language, strings }: StoryMachineProps) {
 }
 
 function StoryBody({ story, strings }: { story: ReturnType<typeof useStory>; strings: StoryMachineProps["strings"] }) {
+  // The story is saved, so one stray tap would otherwise throw it away for good.
+  function startOver() {
+    if (story.status === "ended" || window.confirm(strings.confirmNewStory)) story.reset();
+  }
+
   return (
     <div className="flex flex-col gap-10">
       <blockquote className="border-s-2 border-primary ps-4 text-muted-foreground">
@@ -45,7 +50,7 @@ function StoryBody({ story, strings }: { story: ReturnType<typeof useStory>; str
         onChoose={story.choose}
         onRetry={story.retry}
       />
-      <Button variant="ghost" className="h-11 self-start" onClick={story.reset}>
+      <Button variant="ghost" className="h-11 self-start" onClick={startOver}>
         {strings.newStory}
       </Button>
     </div>

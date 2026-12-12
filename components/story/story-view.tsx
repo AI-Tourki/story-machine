@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import type { Dictionary } from "@/app/[lang]/dictionaries";
 import { Button } from "@/components/ui/button";
 import type { StoryStatus } from "@/hooks/use-story";
@@ -16,6 +17,16 @@ type StoryViewProps = {
 };
 
 export function StoryView({ strings, turns, current, status, onChoose, onRetry }: StoryViewProps) {
+  const sceneRef = useRef<HTMLElement>(null);
+
+  // The pressed button is gone, so focus would fall to <body>: focus the new scene and put its start at the top.
+  // min-h-dvh lets an empty scene scroll that far; overflow-anchor:none stops streamed text scrolling the page.
+  useEffect(() => {
+    if (status !== "writing") return;
+    sceneRef.current?.focus({ preventScroll: true });
+    sceneRef.current?.scrollIntoView({ block: "start" });
+  }, [status]);
+
   return (
     <div className="flex flex-col gap-10">
       {turns.map((turn, i) => (
@@ -28,11 +39,16 @@ export function StoryView({ strings, turns, current, status, onChoose, onRetry }
       ))}
 
       {current && (
-        <section aria-busy={status === "writing"} className="flex flex-col gap-6">
+        <section
+          ref={sceneRef}
+          tabIndex={-1}
+          aria-busy={status === "writing"}
+          className="flex scroll-mt-8 flex-col gap-6 min-h-dvh outline-none [overflow-anchor:none]"
+        >
           <SceneText text={current.scene} />
 
           {status === "writing" && (
-            <p role="status" className="animate-pulse text-sm text-muted-foreground">
+            <p role="status" className="text-sm text-muted-foreground motion-safe:animate-pulse">
               {strings.writing}
             </p>
           )}
@@ -54,6 +70,8 @@ export function StoryView({ strings, turns, current, status, onChoose, onRetry }
               ))}
             </div>
           )}
+
+          {status === "ended" && <p className="text-lg font-medium">{strings.theEnd}</p>}
 
           {status === "error" && (
             <div role="alert" className="flex flex-col items-start gap-3">

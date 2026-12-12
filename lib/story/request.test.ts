@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { LIMITS, parseStoryRequest } from "./request.ts";
+import { isFinalScene, LIMITS, parseStoryRequest } from "./request.ts";
 import { buildMessages } from "./prompt.ts";
 
 const validTurn = { mood: "calm" as const, scene: "A scene.", choices: ["Left", "Right"], picked: "Left" };
@@ -45,4 +45,18 @@ test("should build system, spark, then scene and pick for each turn", () => {
 test("should ask for Arabic when the language is ar", () => {
   const [system] = buildMessages({ language: "ar", spark: "x", turns: [] });
   assert.match(system.content, /Arabic/);
+});
+
+test("should ask for an ending with no choices when the next scene is the last one allowed", () => {
+  const turns = Array(LIMITS.turns).fill(validTurn);
+  assert.equal(isFinalScene(turns.length), true);
+  const last = buildMessages({ language: "en", spark: "x", turns }).at(-1);
+  assert.match(last?.content ?? "", /final scene/i);
+});
+
+test("should not ask for an ending before the last scene", () => {
+  const turns = Array(LIMITS.turns - 1).fill(validTurn);
+  assert.equal(isFinalScene(turns.length), false);
+  const last = buildMessages({ language: "en", spark: "x", turns }).at(-1);
+  assert.doesNotMatch(last?.content ?? "", /final scene/i);
 });

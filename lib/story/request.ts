@@ -9,6 +9,9 @@ export type StoryRequest = { language: StoryLanguage; spark: string; turns: Turn
 
 export const LIMITS = { spark: 500, scene: 4000, choice: 200, turns: 40 } as const;
 
+// The server accepts at most LIMITS.turns past scenes, so the scene written after that many must end the story.
+export const isFinalScene = (turnCount: number) => turnCount >= LIMITS.turns;
+
 type ParseResult = { ok: true; value: StoryRequest } | { ok: false; error: string };
 
 // The request body comes from the browser, so nothing in it is trusted until it passes here.
