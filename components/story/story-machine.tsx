@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import type { Dictionary, Locale } from "@/app/[lang]/dictionaries";
+import { Atmosphere } from "@/components/atmosphere/atmosphere";
 import { Button } from "@/components/ui/button";
 import { useStory } from "@/hooks/use-story";
 import { SparkForm } from "./spark-form";
@@ -22,8 +23,15 @@ export function StoryMachine({ language, strings }: StoryMachineProps) {
 function StorySession({ language, strings }: StoryMachineProps) {
   const story = useStory(language);
 
-  if (!story.spark) return <SparkForm strings={strings} onStart={story.start} />;
+  return (
+    <>
+      <Atmosphere mood={story.current?.mood ?? "calm"} />
+      {story.spark ? <StoryBody story={story} strings={strings} /> : <SparkForm strings={strings} onStart={story.start} />}
+    </>
+  );
+}
 
+function StoryBody({ story, strings }: { story: ReturnType<typeof useStory>; strings: StoryMachineProps["strings"] }) {
   return (
     <div className="flex flex-col gap-10">
       <blockquote className="border-s-2 border-primary ps-4 text-muted-foreground">

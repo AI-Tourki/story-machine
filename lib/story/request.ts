@@ -1,4 +1,4 @@
-import { MAX_CHOICES, type StoryReply } from "./reply.ts";
+import { isMood, MAX_CHOICES, type StoryReply } from "./reply.ts";
 
 export type StoryLanguage = "en" | "ar";
 
@@ -25,13 +25,14 @@ export function parseStoryRequest(body: unknown): ParseResult {
   const parsedTurns: Turn[] = [];
   for (const [i, turn] of turns.entries()) {
     if (!isRecord(turn)) return fail(`turns[${i}] must be an object.`);
-    const { scene, choices, picked } = turn;
+    const { mood, scene, choices, picked } = turn;
+    if (!isMood(mood)) return fail(`turns[${i}].mood must be a known mood.`);
     if (!isText(scene, LIMITS.scene)) return fail(`turns[${i}].scene must be 1–${LIMITS.scene} characters.`);
     if (!Array.isArray(choices) || choices.length > MAX_CHOICES || !choices.every((c) => isText(c, LIMITS.choice))) {
       return fail(`turns[${i}].choices must be up to ${MAX_CHOICES} short strings.`);
     }
     if (!isText(picked, LIMITS.choice)) return fail(`turns[${i}].picked must be 1–${LIMITS.choice} characters.`);
-    parsedTurns.push({ scene: scene.trim(), choices: choices.map((c: string) => c.trim()), picked: picked.trim() });
+    parsedTurns.push({ mood, scene: scene.trim(), choices: choices.map((c: string) => c.trim()), picked: picked.trim() });
   }
 
   return { ok: true, value: { language, spark: spark.trim(), turns: parsedTurns } };
