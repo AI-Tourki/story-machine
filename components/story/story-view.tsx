@@ -73,9 +73,9 @@ export function StoryView({ strings, turns, current, status, onChoose, onRetry }
 
           {status === "ended" && <p className="text-lg font-medium">{strings.theEnd}</p>}
 
-          {status === "error" && (
+          {(status === "error" || status === "limited") && (
             <div role="alert" className="flex flex-col items-start gap-3">
-              <p className="text-destructive">{strings.error}</p>
+              <p className="text-destructive">{status === "limited" ? strings.slowDown : strings.error}</p>
               <Button onClick={onRetry} className="h-11 px-6">
                 {strings.retry}
               </Button>

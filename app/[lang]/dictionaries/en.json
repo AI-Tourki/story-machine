@@ -20,6 +20,7 @@
     "retry": "Try again",
     "error": "The story got lost on the way. Please try again.",
     "theEnd": "The end.",
-    "confirmNewStory": "Start a new story? This one will be lost."
+    "confirmNewStory": "Start a new story? This one will be lost.",
+    "slowDown": "You're reading fast! Take a breath and try again in a minute."
   }
 }

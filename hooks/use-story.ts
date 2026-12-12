@@ -5,7 +5,7 @@ import { parseReply, type StoryReply } from "@/lib/story/reply";
 import { isFinalScene, type StoryLanguage, type Turn } from "@/lib/story/request";
 import { parseSavedStory, savedStoryKey, serializeStory } from "@/lib/story/saved";
 
-export type StoryStatus = "idle" | "writing" | "choosing" | "ended" | "error";
+export type StoryStatus = "idle" | "writing" | "choosing" | "ended" | "error" | "limited";
 
 // Holds one story: the spark, the scenes already chosen through (turns), and the scene being written now.
 // Reads localStorage while rendering, so it must only run in the browser, after hydration.
@@ -45,6 +45,10 @@ export function useStory(language: StoryLanguage) {
         body: JSON.stringify({ language, spark: storySpark, turns: storyTurns }),
         signal: controller.signal,
       });
+      if (response.status === 429) {
+        setStatus("limited"); // expected, not a failure: nothing to log
+        return;
+      }
       if (!response.ok || !response.body) throw new Error(`Story request failed with ${response.status}`);
 
       const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();

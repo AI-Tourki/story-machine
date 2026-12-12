@@ -1,4 +1,5 @@
 import { buildMessages } from "@/lib/story/prompt";
+import { rateLimitResponse } from "@/lib/story/rate-limit";
 import { parseStoryRequest } from "@/lib/story/request";
 import { sseToText } from "@/lib/story/sse";
 
@@ -6,8 +7,11 @@ const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 const DEFAULT_MODEL = "anthropic/claude-haiku-5.5";
 
 // POST { language, spark, turns } → the next scene and its choices, streamed as plain text.
-// shortcut: no rate limiting, so anyone who can reach this URL spends your OpenRouter credits; add it before a public deploy.
 export async function POST(request: Request) {
+  // First, before any work: every scene costs OpenRouter credits.
+  const limited = await rateLimitResponse(request);
+  if (limited) return limited;
+
   const apiKey = process.env.OPENROUTER_API_KEY;
   if (!apiKey) {
     console.error("OPENROUTER_API_KEY is not set");
