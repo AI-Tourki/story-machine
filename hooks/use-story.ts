@@ -26,7 +26,8 @@ export function useStory(language: StoryLanguage) {
     inFlight.current?.abort();
     const controller = new AbortController();
     inFlight.current = controller;
-    setCurrent({ scene: "", choices: [] });
+    // Keep the last mood until the new scene's tag arrives, so the atmosphere doesn't flash back to calm.
+    setCurrent((previous) => ({ mood: previous?.mood ?? "calm", scene: "", choices: [] }));
     setStatus("writing");
 
     try {
@@ -44,7 +45,8 @@ export function useStory(language: StoryLanguage) {
         const { done, value } = await reader.read();
         if (done) break;
         text += value;
-        setCurrent(parseReply(text));
+        const partial = parseReply(text);
+        setCurrent((previous) => (partial.scene ? partial : { ...partial, mood: previous?.mood ?? partial.mood }));
       }
 
       const reply = parseReply(text);
