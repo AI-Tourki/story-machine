@@ -41,6 +41,17 @@ export function parseStoryRequest(body: unknown): ParseResult {
   return { ok: true, value: { language, spark: spark.trim(), turns: parsedTurns } };
 }
 
+type SpeakResult = { ok: true; text: string } | { ok: false; error: string };
+
+// /api/speak reads aloud whatever text it is sent, at ElevenLabs' cost per character: capping it at a scene's length
+// keeps the route from becoming a free reader for any long text.
+export function parseSpeakRequest(body: unknown): SpeakResult {
+  if (!isRecord(body) || !isText(body.text, LIMITS.scene)) {
+    return { ok: false, error: `text must be 1–${LIMITS.scene} characters.` };
+  }
+  return { ok: true, text: body.text.trim() };
+}
+
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }

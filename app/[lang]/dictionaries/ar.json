@@ -30,6 +30,10 @@
     ],
     "scene": "المشهد",
     "keep": "احتفظ بالحكاية",
-    "keepHint": "للطباعة أو الحفظ بصيغة PDF."
+    "keepHint": "للطباعة أو الحفظ بصيغة PDF.",
+    "readAloud": "اقرأها لي",
+    "readAloudLoading": "نُجهّز الصوت…",
+    "readAloudStop": "أوقف القراءة",
+    "readAloudError": "لم يصل الصوت. حاول مرة أخرى."
   }
 }

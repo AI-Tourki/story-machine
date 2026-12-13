@@ -30,6 +30,10 @@
     ],
     "scene": "Scene",
     "keep": "Keep this story",
-    "keepHint": "Prints it, or saves it as a PDF."
+    "keepHint": "Prints it, or saves it as a PDF.",
+    "readAloud": "Read it to me",
+    "readAloudLoading": "Getting the voice ready…",
+    "readAloudStop": "Stop reading",
+    "readAloudError": "The voice didn't come through. Please try again."
   }
 }
