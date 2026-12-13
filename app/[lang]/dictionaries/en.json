@@ -17,6 +17,8 @@
     "choose": "What happens next?",
     "youChose": "You chose:",
     "newStory": "New story",
+    "menu": "Menu",
+    "closeMenu": "Close menu",
     "retry": "Try again",
     "error": "The story got lost on the way. Please try again.",
     "theEnd": "The end.",
