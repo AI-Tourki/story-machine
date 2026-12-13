@@ -21,6 +21,15 @@
     "error": "The story got lost on the way. Please try again.",
     "theEnd": "The end.",
     "confirmNewStory": "Start a new story? This one will be lost.",
-    "slowDown": "You're reading fast! Take a breath and try again in a minute."
+    "slowDown": "You're reading fast! Take a breath and try again in a minute.",
+    "seedsLabel": "Or begin with one of these",
+    "seeds": [
+      "A night train stops at a station that is on no map.",
+      "A girl inherits a key, and no one will say what it opens.",
+      "The last bookshop in the city only opens when it rains."
+    ],
+    "scene": "Scene",
+    "keep": "Keep this story",
+    "keepHint": "Prints it, or saves it as a PDF."
   }
 }
