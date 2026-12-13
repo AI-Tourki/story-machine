@@ -5,6 +5,7 @@ import type { Dictionary } from "@/app/[lang]/dictionaries";
 import { Button } from "@/components/ui/button";
 import { ChapterMark } from "./chapter-mark";
 import { ChoiceList } from "./choice-list";
+import { ReadAloud } from "./read-aloud";
 import type { StoryStatus } from "@/hooks/use-story";
 import type { StoryReply } from "@/lib/story/reply";
 import { LIMITS, type Turn } from "@/lib/story/request";
@@ -56,6 +57,9 @@ export function StoryView({ strings, turns, current, status, onChoose, onRetry }
           {/* key: a new scene gets new paragraphs, so its text rises in again instead of reusing the last scene's.
               Only while writing: a saved scene the reader returns to is shown at once. */}
           <SceneText key={turns.length} text={current.scene} reveal={status === "writing"} />
+
+          {/* Only once the scene is whole: reading half-streamed text would stop mid-sentence. */}
+          {(status === "choosing" || status === "ended") && <ReadAloud text={current.scene} strings={strings} />}
 
           {status === "writing" && (
             <p role="status" className="print:hidden text-base text-muted-foreground motion-safe:animate-pulse">

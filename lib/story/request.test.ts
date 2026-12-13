@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isFinalScene, LIMITS, parseStoryRequest } from "./request.ts";
+import { isFinalScene, LIMITS, parseSpeakRequest, parseStoryRequest } from "./request.ts";
 import { buildMessages } from "./prompt.ts";
 
 const validTurn = { mood: "calm" as const, scene: "A scene.", choices: ["Left", "Right"], picked: "Left" };
@@ -59,4 +59,15 @@ test("should not ask for an ending before the last scene", () => {
   assert.equal(isFinalScene(turns.length), false);
   const last = buildMessages({ language: "en", spark: "x", turns }).at(-1);
   assert.doesNotMatch(last?.content ?? "", /final scene/i);
+});
+
+test("should accept text to read aloud and trim it", () => {
+  assert.deepEqual(parseSpeakRequest({ text: "  The door creaks open.  " }), { ok: true, text: "The door creaks open." });
+});
+
+test("should reject speak bodies when the text is missing, blank or longer than a scene", () => {
+  const bad = [null, [], {}, { text: 42 }, { text: "   " }, { text: "x".repeat(LIMITS.scene + 1) }];
+  for (const body of bad) {
+    assert.equal(parseSpeakRequest(body).ok, false, JSON.stringify(body)?.slice(0, 40));
+  }
 });
