@@ -38,8 +38,9 @@ function StoryBody({ story, strings }: { story: ReturnType<typeof useStory>; str
   }
 
   return (
-    <div className="flex flex-col gap-10">
-      <blockquote className="border-s-2 border-primary ps-4 text-muted-foreground">
+    // data-page-mood: globals.css reads it to light the whole page, header included, for the scene being read.
+    <div data-page-mood={story.current?.mood ?? "calm"} className="flex flex-col gap-10">
+      <blockquote className="rounded-xl border border-border border-s-4 border-s-mood bg-card/70 p-4 text-base leading-relaxed text-muted-foreground">
         {story.spark}
       </blockquote>
       <StoryView
@@ -50,9 +51,17 @@ function StoryBody({ story, strings }: { story: ReturnType<typeof useStory>; str
         onChoose={story.choose}
         onRetry={story.retry}
       />
-      <Button variant="ghost" className="h-11 self-start" onClick={startOver}>
-        {strings.newStory}
-      </Button>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 print:hidden">
+        {/* Offered at every choice point, not only the end: a story ends only at the scene limit, which few reach. */}
+        {story.status !== "writing" && (
+          <Button variant="outline" className="h-11 rounded-full px-6 text-base" title={strings.keepHint} onClick={() => window.print()}>
+            {strings.keep}
+          </Button>
+        )}
+        <Button variant="ghost" className="h-11 rounded-full px-5 text-base" onClick={startOver}>
+          {strings.newStory}
+        </Button>
+      </div>
     </div>
   );
 }

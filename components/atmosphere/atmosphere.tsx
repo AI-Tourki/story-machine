@@ -31,5 +31,5 @@ export function Atmosphere({ mood }: { mood: Mood }) {
     };
   }, []);
 
-  return <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 size-full" />;
+  return <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 size-full print:hidden" />;
 }

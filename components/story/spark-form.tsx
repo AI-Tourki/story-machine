@@ -17,11 +17,11 @@ export function SparkForm({ strings, onStart }: SparkFormProps) {
   }
 
   return (
-    <form action={submit} className="flex flex-col gap-3">
-      <label htmlFor="spark" className="text-lg font-medium">
+    <form action={submit} className="flex flex-col gap-4">
+      <label htmlFor="spark" className="text-xl font-bold">
         {strings.sparkLabel}
       </label>
-      <p id="spark-hint" className="text-sm text-muted-foreground">
+      <p id="spark-hint" className="text-base text-muted-foreground">
         {strings.sparkHint}
       </p>
       <Textarea
@@ -39,11 +39,29 @@ export function SparkForm({ strings, onStart }: SparkFormProps) {
             event.currentTarget.form?.requestSubmit();
           }
         }}
-        className="text-base md:text-base"
+        className="rounded-xl bg-card/70 p-4 text-lg leading-relaxed backdrop-blur-sm focus-visible:border-mood md:text-lg"
       />
-      <Button type="submit" size="lg" className="h-11 self-start px-6">
+      <Button type="submit" size="lg" className="h-12 self-start rounded-full px-8 text-lg font-bold shadow-[0_0_32px_-6px_var(--mood)] hover:bg-primary hover:shadow-[0_0_40px_-2px_var(--mood)]">
         {strings.start}
       </Button>
+
+      {/* One tap to a first scene: an empty box is where a new visitor gives up. */}
+      <div role="group" aria-labelledby="seeds-label" className="flex flex-col gap-3 pt-8">
+        <p id="seeds-label" className="text-base text-muted-foreground">
+          {strings.seedsLabel}
+        </p>
+        {strings.seeds.map((seed) => (
+          <Button
+            key={seed}
+            type="button"
+            variant="ghost"
+            className="h-auto min-h-12 justify-start whitespace-normal px-4 py-4 text-start text-base font-medium rounded-xl border border-border bg-card/70 transition-all duration-200 hover:-translate-y-0.5 hover:border-mood hover:bg-card hover:shadow-[0_0_24px_-6px_var(--mood)] motion-reduce:hover:translate-y-0"
+            onClick={() => onStart(seed)}
+          >
+            {seed}
+          </Button>
+        ))}
+      </div>
     </form>
   );
 }

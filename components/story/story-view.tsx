@@ -3,9 +3,11 @@
 import { useEffect, useRef } from "react";
 import type { Dictionary } from "@/app/[lang]/dictionaries";
 import { Button } from "@/components/ui/button";
+import { ChapterMark } from "./chapter-mark";
+import { ChoiceList } from "./choice-list";
 import type { StoryStatus } from "@/hooks/use-story";
 import type { StoryReply } from "@/lib/story/reply";
-import type { Turn } from "@/lib/story/request";
+import { LIMITS, type Turn } from "@/lib/story/request";
 
 type StoryViewProps = {
   strings: Dictionary["story"];
@@ -30,11 +32,14 @@ export function StoryView({ strings, turns, current, status, onChoose, onRetry }
   return (
     <div className="flex flex-col gap-10">
       {turns.map((turn, i) => (
-        <section key={i} className="flex flex-col gap-4">
+        <section key={i} data-mood={turn.mood} className="flex flex-col gap-6">
+          <ChapterMark label={strings.scene} number={i + 1} />
           <SceneText text={turn.scene} />
-          <p className="border-s-2 border-primary/40 ps-3 text-sm text-muted-foreground">
+          <p className="text-base text-muted-foreground">
             {strings.youChose} {turn.picked}
           </p>
+          {/* Fades out along the reading direction, in this scene's own mood. */}
+          <div aria-hidden="true" className="mt-4 h-px bg-linear-to-r from-mood/70 to-transparent rtl:bg-linear-to-l print:hidden" />
         </section>
       ))}
 
@@ -43,40 +48,35 @@ export function StoryView({ strings, turns, current, status, onChoose, onRetry }
           ref={sceneRef}
           tabIndex={-1}
           aria-busy={status === "writing"}
-          className="flex scroll-mt-8 flex-col gap-6 min-h-dvh outline-none [overflow-anchor:none]"
+          data-mood={current.mood}
+          className="flex scroll-mt-8 flex-col gap-6 min-h-dvh outline-none [overflow-anchor:none] print:min-h-0"
         >
-          <SceneText text={current.scene} />
+          {/* The story has at most LIMITS.turns scenes with choices, then one that ends it. */}
+          <ChapterMark label={strings.scene} number={turns.length + 1} progress={(turns.length + 1) / (LIMITS.turns + 1)} />
+          {/* key: a new scene gets new paragraphs, so its text rises in again instead of reusing the last scene's.
+              Only while writing: a saved scene the reader returns to is shown at once. */}
+          <SceneText key={turns.length} text={current.scene} reveal={status === "writing"} />
 
           {status === "writing" && (
-            <p role="status" className="text-sm text-muted-foreground motion-safe:animate-pulse">
+            <p role="status" className="print:hidden text-base text-muted-foreground motion-safe:animate-pulse">
               {strings.writing}
             </p>
           )}
 
           {status === "choosing" && (
-            <div role="group" aria-labelledby="choose-heading" className="flex flex-col gap-3">
-              <h2 id="choose-heading" className="text-sm font-medium text-muted-foreground">
-                {strings.choose}
-              </h2>
-              {current.choices.map((choice, i) => (
-                <Button
-                  key={i}
-                  variant="outline"
-                  className="h-auto min-h-11 justify-start whitespace-normal px-4 py-3 text-start text-base"
-                  onClick={() => onChoose(choice)}
-                >
-                  {choice}
-                </Button>
-              ))}
-            </div>
+            <ChoiceList heading={strings.choose} choices={current.choices} onChoose={onChoose} />
           )}
 
-          {status === "ended" && <p className="text-lg font-medium">{strings.theEnd}</p>}
+          {status === "ended" && (
+            <p className="text-3xl font-extrabold text-mood [text-shadow:0_0_32px_var(--mood)] print:[text-shadow:none]">
+              {strings.theEnd}
+            </p>
+          )}
 
           {(status === "error" || status === "limited") && (
-            <div role="alert" className="flex flex-col items-start gap-3">
+            <div role="alert" className="flex flex-col items-start gap-3 print:hidden">
               <p className="text-destructive">{status === "limited" ? strings.slowDown : strings.error}</p>
-              <Button onClick={onRetry} className="h-11 px-6">
+              <Button onClick={onRetry} className="h-11 rounded-full px-6 font-bold">
                 {strings.retry}
               </Button>
             </div>
@@ -88,11 +88,13 @@ export function StoryView({ strings, turns, current, status, onChoose, onRetry }
 }
 
 // The model separates paragraphs with a blank line.
-function SceneText({ text }: { text: string }) {
+function SceneText({ text, reveal = false }: { text: string; reveal?: boolean }) {
   return (
-    <div className="flex flex-col gap-4 text-lg leading-loose">
+    <div className="flex flex-col gap-5 text-lg leading-loose sm:text-xl sm:leading-loose">
       {text.split(/\n\s*\n/).map((paragraph, i) => (
-        <p key={i}>{paragraph}</p>
+        <p key={i} className={reveal ? "motion-safe:animate-[scene-in_0.6s_ease-out_both]" : undefined}>
+          {paragraph}
+        </p>
       ))}
     </div>
   );

@@ -1,15 +1,15 @@
 import * as THREE from "three";
 import type { Mood } from "@/lib/story/reply";
 
-// How each mood looks: dot colour, rise speed, opacity, size, and side-to-side sway.
+// How each mood looks: light colour (matches --mood in globals.css), rise speed, opacity, size, and side-to-side sway.
 type Look = { color: string; speed: number; opacity: number; size: number; sway: number };
 
 const LOOKS: Record<Mood, Look> = {
-  calm: { color: "#6f9bd1", speed: 0.15, opacity: 0.35, size: 0.09, sway: 0.15 },
-  tense: { color: "#d2544a", speed: 0.7, opacity: 0.45, size: 0.07, sway: 0.05 },
-  eerie: { color: "#7d6fb0", speed: 0.08, opacity: 0.4, size: 0.1, sway: 0.5 },
-  warm: { color: "#df9a3e", speed: 0.3, opacity: 0.45, size: 0.1, sway: 0.2 },
-  wondrous: { color: "#b36fd6", speed: 0.25, opacity: 0.5, size: 0.12, sway: 0.3 },
+  calm: { color: "#5aa2ff", speed: 0.15, opacity: 0.5, size: 0.09, sway: 0.15 },
+  tense: { color: "#ff5a4d", speed: 0.7, opacity: 0.6, size: 0.07, sway: 0.05 },
+  eerie: { color: "#3fd6a4", speed: 0.08, opacity: 0.5, size: 0.1, sway: 0.5 },
+  warm: { color: "#ffb347", speed: 0.3, opacity: 0.6, size: 0.1, sway: 0.2 },
+  wondrous: { color: "#b57bff", speed: 0.25, opacity: 0.65, size: 0.12, sway: 0.3 },
 };
 
 const COUNT = 400;
@@ -56,6 +56,9 @@ export function createAtmosphere(canvas: HTMLCanvasElement, mood: Mood): Atmosph
   const look = { ...target };
   const targetColor = new THREE.Color(target.color);
   material.color.copy(targetColor);
+  // Start at the mood's look; three.js defaults (size 1, opacity 1) would open the page with huge blobs that shrink.
+  material.size = target.size;
+  material.opacity = target.opacity;
 
   function step(seconds: number, time: number) {
     const k = still ? 1 : 1 - Math.exp(-seconds / EASE_SECONDS);
