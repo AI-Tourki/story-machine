@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { LoaderCircle, Square, Volume2 } from "lucide-react";
 import type { Dictionary } from "@/app/[lang]/dictionaries";
 import { Button } from "@/components/ui/button";
+import { setVoicePlaying } from "@/hooks/use-mood-music";
 
 type ReadAloudStatus = "idle" | "loading" | "playing" | "error" | "limited";
 
@@ -26,6 +27,12 @@ export function ReadAloud({ text, strings }: ReadAloudProps) {
     };
     return release;
   }, []);
+
+  // The mood music steps back while the voice reads, and comes back when it stops or this scene goes.
+  useEffect(() => {
+    setVoicePlaying(status === "playing");
+    return () => setVoicePlaying(false);
+  }, [status]);
 
   // Never rejects: every failure ends in a status the button can show.
   async function listen() {

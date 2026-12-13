@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import type { Dictionary, Locale } from "@/app/[lang]/dictionaries";
 import { Button } from "@/components/ui/button";
+import { useMoodMusic } from "@/hooks/use-mood-music";
 import { useStory } from "@/hooks/use-story";
 import { NavMenu } from "./nav-menu";
 import { SkyBackdrop } from "./sky-backdrop";
@@ -35,6 +36,8 @@ export function StoryMachine({ language, strings, switchLanguage }: StoryMachine
 
 function StorySession({ language, strings, switchLanguage }: StoryMachineProps) {
   const story = useStory(language);
+  // The home screen stays quiet; an open story plays its current scene's mood.
+  const music = useMoodMusic(story.spark ? story.current?.mood : undefined);
 
   // The story is saved, so one stray tap would otherwise throw it away for good.
   function startOver() {
@@ -52,6 +55,7 @@ function StorySession({ language, strings, switchLanguage }: StoryMachineProps) 
       switchLanguage={switchLanguage}
       onNewStory={story.spark ? startOver : undefined}
       onKeep={canKeep ? keep : undefined}
+      music={story.spark ? music : undefined}
     />
   );
 

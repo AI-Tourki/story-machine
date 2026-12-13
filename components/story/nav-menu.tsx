@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { MenuIcon, XIcon } from "lucide-react";
+import { MenuIcon, MusicIcon, XIcon } from "lucide-react";
 import type { Dictionary, Locale } from "@/app/[lang]/dictionaries";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -16,13 +16,15 @@ type NavMenuProps = {
   onNewStory?: () => void;
   /** Only when the Keep button under the story would show too. */
   onKeep?: () => void;
+  /** Only while a story is open: the home screen has no music. */
+  music?: { on: boolean; toggle: () => void };
 };
 
 const ITEM =
   "flex min-h-12 w-full items-center rounded-xl px-4 py-2 text-start font-serif text-2xl font-light text-foreground transition-colors hover:bg-foreground/10";
 
 // The glass pill at the top, and the drawer it opens from the reading side: left in English, right in Arabic.
-export function NavMenu({ language, strings, switchLanguage, onNewStory, onKeep }: NavMenuProps) {
+export function NavMenu({ language, strings, switchLanguage, onNewStory, onKeep, music }: NavMenuProps) {
   const [open, setOpen] = useState(false);
   // Runs once the drawer has finished closing: printing while it is open would print the drawer, and the confirm would sit on it.
   const afterClose = useRef<(() => void) | null>(null);
@@ -47,6 +49,18 @@ export function NavMenu({ language, strings, switchLanguage, onNewStory, onKeep 
         aria-hidden="true"
         className="size-2.5 rounded-full bg-mood shadow-[0_0_16px_4px_var(--mood)] motion-safe:animate-[glow-pulse_4s_ease-in-out_infinite]"
       />
+      {music && (
+        <Button
+          variant="ghost"
+          aria-pressed={music.on}
+          title={strings.music}
+          onClick={music.toggle}
+          className="size-11 rounded-full text-foreground/55 hover:bg-foreground/10 hover:text-foreground aria-pressed:bg-foreground/15 aria-pressed:text-foreground"
+        >
+          <MusicIcon aria-hidden="true" />
+          <span className="sr-only">{strings.music}</span>
+        </Button>
+      )}
       <Sheet open={open} onOpenChange={setOpen} onOpenChangeComplete={onOpenChangeComplete}>
         <SheetTrigger
           render={
