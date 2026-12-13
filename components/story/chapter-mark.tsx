@@ -9,11 +9,11 @@ type ChapterMarkProps = {
 export function ChapterMark({ label, number, progress }: ChapterMarkProps) {
   return (
     <div className="flex flex-col gap-3">
-      <h2 className="text-base font-bold text-mood ltr:text-sm ltr:tracking-[0.2em] ltr:uppercase">
+      <h2 className="text-sm font-medium text-foreground/80 ltr:text-xs ltr:tracking-[0.35em] ltr:uppercase">
         {label} {number}
       </h2>
       {progress !== undefined && (
-        <div aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-border print:hidden">
+        <div aria-hidden="true" className="h-0.5 overflow-hidden rounded-full bg-foreground/15 print:hidden">
           <div
             className="h-full rounded-full bg-mood transition-[width] duration-700 ease-out motion-reduce:transition-none"
             style={{ width: `${Math.min(progress, 1) * 100}%` }}

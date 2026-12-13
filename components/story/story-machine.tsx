@@ -2,9 +2,9 @@
 
 import { useSyncExternalStore } from "react";
 import type { Dictionary, Locale } from "@/app/[lang]/dictionaries";
-import { Atmosphere } from "@/components/atmosphere/atmosphere";
 import { Button } from "@/components/ui/button";
 import { useStory } from "@/hooks/use-story";
+import { SkyBackdrop } from "./sky-backdrop";
 import { SparkForm } from "./spark-form";
 import { StoryView } from "./story-view";
 
@@ -23,10 +23,12 @@ export function StoryMachine({ language, strings }: StoryMachineProps) {
 function StorySession({ language, strings }: StoryMachineProps) {
   const story = useStory(language);
 
+  // The sky belongs to the home screen; an open story is read on the maroon, lit by its mood.
+  if (story.spark) return <StoryBody story={story} strings={strings} />;
   return (
     <>
-      <Atmosphere mood={story.current?.mood ?? "calm"} />
-      {story.spark ? <StoryBody story={story} strings={strings} /> : <SparkForm strings={strings} onStart={story.start} />}
+      <SkyBackdrop />
+      <SparkForm strings={strings} onStart={story.start} />
     </>
   );
 }
@@ -40,7 +42,7 @@ function StoryBody({ story, strings }: { story: ReturnType<typeof useStory>; str
   return (
     // data-page-mood: globals.css reads it to light the whole page, header included, for the scene being read.
     <div data-page-mood={story.current?.mood ?? "calm"} className="flex flex-col gap-10">
-      <blockquote className="rounded-xl border border-border border-s-4 border-s-mood bg-card/70 p-4 text-base leading-relaxed text-muted-foreground">
+      <blockquote className="rounded-2xl border border-border border-s-2 border-s-mood bg-foreground/5 p-5 font-serif text-xl leading-relaxed font-light text-foreground/85">
         {story.spark}
       </blockquote>
       <StoryView
@@ -54,11 +56,16 @@ function StoryBody({ story, strings }: { story: ReturnType<typeof useStory>; str
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 print:hidden">
         {/* Offered at every choice point, not only the end: a story ends only at the scene limit, which few reach. */}
         {story.status !== "writing" && (
-          <Button variant="outline" className="h-11 rounded-full px-6 text-base" title={strings.keepHint} onClick={() => window.print()}>
+          <Button
+            variant="ghost"
+            className="h-12 rounded-[50%] border border-foreground/50 px-8 text-sm font-medium text-foreground transition-all duration-300 hover:scale-[1.03] hover:border-foreground hover:bg-foreground/10 hover:shadow-[0_0_30px_rgba(255,255,255,0.1)] motion-reduce:hover:scale-100 ltr:uppercase ltr:tracking-[0.25em]"
+            title={strings.keepHint}
+            onClick={() => window.print()}
+          >
             {strings.keep}
           </Button>
         )}
-        <Button variant="ghost" className="h-11 rounded-full px-5 text-base" onClick={startOver}>
+        <Button variant="ghost" className="h-11 rounded-full px-5 text-sm text-foreground/75 hover:bg-transparent hover:text-foreground ltr:uppercase ltr:tracking-[0.2em]" onClick={startOver}>
           {strings.newStory}
         </Button>
       </div>

@@ -36,7 +36,7 @@ export function StoryView({ strings, turns, current, status, onChoose, onRetry }
         <section key={i} data-mood={turn.mood} className="flex flex-col gap-6">
           <ChapterMark label={strings.scene} number={i + 1} />
           <SceneText text={turn.scene} />
-          <p className="text-base text-muted-foreground">
+          <p className="text-base text-foreground/65">
             {strings.youChose} {turn.picked}
           </p>
           {/* Fades out along the reading direction, in this scene's own mood. */}
@@ -62,7 +62,7 @@ export function StoryView({ strings, turns, current, status, onChoose, onRetry }
           {(status === "choosing" || status === "ended") && <ReadAloud text={current.scene} strings={strings} />}
 
           {status === "writing" && (
-            <p role="status" className="print:hidden text-base text-muted-foreground motion-safe:animate-pulse">
+            <p role="status" className="print:hidden text-base text-foreground/70 motion-safe:animate-pulse">
               {strings.writing}
             </p>
           )}
@@ -72,7 +72,7 @@ export function StoryView({ strings, turns, current, status, onChoose, onRetry }
           )}
 
           {status === "ended" && (
-            <p className="text-3xl font-extrabold text-mood [text-shadow:0_0_32px_var(--mood)] print:[text-shadow:none]">
+            <p className="font-serif text-5xl font-light text-foreground [text-shadow:0_0_32px_var(--mood)] sm:text-6xl ltr:tracking-wide print:[text-shadow:none]">
               {strings.theEnd}
             </p>
           )}
@@ -80,7 +80,7 @@ export function StoryView({ strings, turns, current, status, onChoose, onRetry }
           {(status === "error" || status === "limited") && (
             <div role="alert" className="flex flex-col items-start gap-3 print:hidden">
               <p className="text-destructive">{status === "limited" ? strings.slowDown : strings.error}</p>
-              <Button onClick={onRetry} className="h-11 rounded-full px-6 font-bold">
+              <Button variant="ghost" onClick={onRetry} className="liquid-glass h-11 rounded-full bg-foreground/10 px-6 text-sm font-medium text-foreground hover:bg-foreground/15 ltr:uppercase ltr:tracking-[0.2em]">
                 {strings.retry}
               </Button>
             </div>
@@ -94,7 +94,7 @@ export function StoryView({ strings, turns, current, status, onChoose, onRetry }
 // The model separates paragraphs with a blank line.
 function SceneText({ text, reveal = false }: { text: string; reveal?: boolean }) {
   return (
-    <div className="flex flex-col gap-5 text-lg leading-loose sm:text-xl sm:leading-loose">
+    <div className="flex flex-col gap-5 text-lg leading-loose font-light text-foreground/90 sm:text-xl sm:leading-loose">
       {text.split(/\n\s*\n/).map((paragraph, i) => (
         <p key={i} className={reveal ? "motion-safe:animate-[scene-in_0.6s_ease-out_both]" : undefined}>
           {paragraph}

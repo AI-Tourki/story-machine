@@ -34,7 +34,7 @@ export function useStory(language: StoryLanguage) {
     inFlight.current?.abort();
     const controller = new AbortController();
     inFlight.current = controller;
-    // Keep the last mood until the new scene's tag arrives, so the atmosphere doesn't flash back to calm.
+    // Keep the last mood until the new scene's tag arrives, so the mood glow doesn't flash back to calm.
     setCurrent((previous) => ({ mood: previous?.mood ?? "calm", scene: "", choices: [] }));
     setStatus("writing");
 
