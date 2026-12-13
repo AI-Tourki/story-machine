@@ -21,7 +21,7 @@ export function ChoiceList({ heading, choices, onChoose }: ChoiceListProps) {
 
   return (
     <div role="group" aria-labelledby="choose-heading" className="flex flex-col gap-3 print:hidden">
-      <h3 id="choose-heading" className="text-base font-medium text-muted-foreground">
+      <h3 id="choose-heading" className="font-serif text-2xl font-light text-foreground/90">
         {heading}
       </h3>
       {choices.map((choice, i) => (
@@ -29,13 +29,13 @@ export function ChoiceList({ heading, choices, onChoose }: ChoiceListProps) {
           key={i}
           variant="ghost"
           aria-keyshortcuts={String(i + 1)}
-          className="h-auto min-h-14 justify-start gap-4 whitespace-normal px-4 py-4 text-start text-base font-medium rounded-xl border border-border bg-card/70 transition-all duration-200 hover:-translate-y-0.5 hover:border-mood hover:bg-card hover:shadow-[0_0_24px_-6px_var(--mood)] motion-reduce:hover:translate-y-0"
+          className="liquid-glass h-auto min-h-14 justify-start gap-4 rounded-2xl bg-foreground/5 px-5 py-4 text-start text-base font-normal whitespace-normal text-foreground transition-all duration-300 hover:scale-[1.01] hover:bg-foreground/10 hover:shadow-[0_0_30px_-8px_var(--mood)] motion-reduce:hover:scale-100"
           onClick={() => onChoose(choice)}
         >
           {/* The number is also the key that picks it; it lights up under the pointer or focus. */}
           <span
             aria-hidden="true"
-            className="flex size-7 shrink-0 items-center justify-center rounded-full border border-mood/50 text-sm font-bold text-mood transition-colors group-hover/button:bg-mood group-hover/button:text-background group-focus-visible/button:bg-mood group-focus-visible/button:text-background"
+            className="flex size-7 shrink-0 items-center justify-center rounded-full border border-foreground/40 text-sm font-medium text-foreground/90 transition-colors group-hover/button:bg-foreground group-hover/button:text-background group-focus-visible/button:bg-foreground group-focus-visible/button:text-background"
           >
             {i + 1}
           </span>

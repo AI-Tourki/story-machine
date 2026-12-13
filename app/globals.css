@@ -9,6 +9,8 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  /* Arabic has no display serif here, so Tajawal (--font-body) stands in for it. */
+  --font-serif: var(--font-display, var(--font-body)), ui-serif, Georgia, serif;
   --color-mood: var(--mood);
   --color-ring: var(--ring);
   --color-input: var(--input);
@@ -36,26 +38,26 @@
 }
 
 :root {
-  /* Midnight cinema: a dark room where the story's mood is the light. */
+  /* Stillframe: a painted gold sky on the home screen, deep burnt maroon while a story is read. */
   color-scheme: dark;
-  --background: #0a0a12;
-  --foreground: #ecebf4;
-  --card: #141420;
+  --background: #410c01;
+  --foreground: #fdf6ee;
+  --card: #4f1607;
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
-  --primary: var(--mood);
+  --primary: var(--foreground);
   --primary-foreground: var(--background);
-  --secondary: #1c1c2b;
+  --secondary: #5a1e0e;
   --secondary-foreground: var(--foreground);
-  --muted: #1c1c2b;
-  --muted-foreground: #a3a2b8;
-  --accent: #1c1c2b;
+  --muted: #5a1e0e;
+  --muted-foreground: #e3cfc3;
+  --accent: #5a1e0e;
   --accent-foreground: var(--foreground);
-  --destructive: #ff7b72;
-  --border: #2a2a3d;
-  --input: #2a2a3d;
-  --ring: var(--mood);
+  --destructive: #ffb4a8;
+  --border: color-mix(in oklab, var(--foreground) 22%, transparent);
+  --input: color-mix(in oklab, var(--foreground) 22%, transparent);
+  --ring: var(--foreground);
   --radius: 0.875rem;
 }
 
@@ -63,7 +65,7 @@
 @property --mood {
   syntax: "<color>";
   inherits: true;
-  initial-value: #8f7bff;
+  initial-value: #f5d49a;
 }
 
 /* One light per mood. data-mood colours one scene; data-page-mood (on the open story) lights the whole page. */
@@ -87,6 +89,55 @@
   }
 }
 
+/* Stillframe's entrance: a short rise that settles softly. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@layer components {
+  /* Stillframe's liquid glass: a faint fill, a light blur, and a rim of light brightest at the top and bottom.
+     A component, so utilities (fixed, bg-*, backdrop-blur-*) still override it. */
+  .liquid-glass {
+    background: rgba(255, 255, 255, 0.01);
+    background-blend-mode: luminosity;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border: none;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+    position: relative;
+    overflow: hidden;
+  }
+  .liquid-glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.4px;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.45) 0%,
+      rgba(255, 255, 255, 0.15) 20%,
+      rgba(255, 255, 255, 0) 40%,
+      rgba(255, 255, 255, 0) 60%,
+      rgba(255, 255, 255, 0.15) 80%,
+      rgba(255, 255, 255, 0.45) 100%
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -94,16 +145,16 @@
   body {
     @apply bg-background text-foreground;
   }
-  /* The mood as stage lighting: a wide glow from above and a fainter one from below. */
-  body::before {
+  /* While a story is open, its mood is a soft light over the maroon: a glow from above, a fainter one from below. */
+  body:has([data-page-mood])::before {
     content: "";
     position: fixed;
     inset: 0;
     z-index: -20;
     pointer-events: none;
     background:
-      radial-gradient(90% 55% at 50% -10%, color-mix(in oklab, var(--mood) 38%, transparent), transparent 70%),
-      radial-gradient(70% 40% at 50% 110%, color-mix(in oklab, var(--mood) 16%, transparent), transparent 70%);
+      radial-gradient(90% 55% at 50% -10%, color-mix(in oklab, var(--mood) 24%, transparent), transparent 70%),
+      radial-gradient(70% 40% at 50% 110%, color-mix(in oklab, var(--mood) 10%, transparent), transparent 70%);
   }
   @media (prefers-reduced-motion: no-preference) {
     body {
@@ -122,7 +173,7 @@
     [data-mood] {
       --mood: #15151c !important;
     }
-    body::before {
+    body:has([data-page-mood])::before {
       display: none;
     }
   }

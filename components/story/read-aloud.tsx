@@ -85,9 +85,9 @@ export function ReadAloud({ text, strings }: ReadAloudProps) {
   return (
     <div className="flex flex-col items-start gap-2 print:hidden">
       <Button
-        variant="outline"
+        variant="ghost"
         aria-busy={status === "loading"}
-        className="h-11 gap-2 rounded-full px-5 text-base hover:border-mood"
+        className="liquid-glass h-11 rounded-full bg-foreground/10 px-6 text-sm font-medium text-foreground hover:bg-foreground/15 ltr:uppercase ltr:tracking-[0.2em] gap-2 px-5"
         onClick={onPress}
       >
         <Icon aria-hidden="true" className={status === "loading" ? "motion-safe:animate-spin" : undefined} />

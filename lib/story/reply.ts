@@ -3,7 +3,7 @@
 export const CHOICES_MARKER = "[[CHOICES]]";
 export const MAX_CHOICES = 3;
 
-// The mood comes first so the atmosphere can change as soon as the scene starts streaming.
+// The mood comes first so the mood glow can change as soon as the scene starts streaming.
 export const MOODS = ["calm", "tense", "eerie", "warm", "wondrous"] as const;
 export type Mood = (typeof MOODS)[number];
 const MOOD_OPEN = "[[MOOD:";

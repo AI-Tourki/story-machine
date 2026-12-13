@@ -48,4 +48,4 @@ Every scene costs OpenRouter credits and every read-aloud costs ElevenLabs credi
 - `app/api/story/route.ts`: `POST { language, spark, turns }` streams the next scene as plain text
 - `app/api/speak/route.ts`: `POST { text }` returns the text read aloud as MP3
 - `lib/story/`: the engine's pure logic (validation, prompt, reply format, stream parsing, rate limit), with tests
-- `components/atmosphere/`: the mood-driven three.js background, loaded after the page
+- `components/story/sky-backdrop.tsx`: the home screen's sky video (the Stillframe theme); an open story is lit by its mood in CSS

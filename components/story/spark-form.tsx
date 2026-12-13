@@ -17,11 +17,15 @@ export function SparkForm({ strings, onStart }: SparkFormProps) {
   }
 
   return (
-    <form action={submit} className="flex flex-col gap-4">
-      <label htmlFor="spark" className="text-xl font-bold">
+    <form
+      action={submit}
+      // On the moving sky, a darker glass panel keeps the small text readable.
+      className="liquid-glass flex flex-col gap-4 rounded-3xl bg-background/55 p-6 backdrop-blur-md motion-safe:animate-[rise-in_0.9s_cubic-bezier(0.22,1,0.36,1)_both] [animation-delay:0.55s] sm:p-8"
+    >
+      <label htmlFor="spark" className="font-serif text-3xl font-light ltr:tracking-wide">
         {strings.sparkLabel}
       </label>
-      <p id="spark-hint" className="text-base text-muted-foreground">
+      <p id="spark-hint" className="text-base text-foreground/80">
         {strings.sparkHint}
       </p>
       <Textarea
@@ -39,15 +43,19 @@ export function SparkForm({ strings, onStart }: SparkFormProps) {
             event.currentTarget.form?.requestSubmit();
           }
         }}
-        className="rounded-xl bg-card/70 p-4 text-lg leading-relaxed backdrop-blur-sm focus-visible:border-mood md:text-lg"
+        className="rounded-2xl border-foreground/25 bg-background/40 p-4 text-lg leading-relaxed placeholder:text-foreground/50 focus-visible:border-foreground md:text-lg"
       />
-      <Button type="submit" size="lg" className="h-12 self-start rounded-full px-8 text-lg font-bold shadow-[0_0_32px_-6px_var(--mood)] hover:bg-primary hover:shadow-[0_0_40px_-2px_var(--mood)]">
+      <Button
+        type="submit"
+        variant="ghost"
+        className="liquid-glass h-14 self-start rounded-[50%] bg-foreground/10 px-10 text-sm font-medium text-foreground transition-all duration-300 hover:scale-[1.03] hover:bg-foreground/15 hover:shadow-[0_0_30px_rgba(255,255,255,0.15)] active:scale-[0.98] motion-reduce:hover:scale-100 ltr:uppercase ltr:tracking-[0.25em]"
+      >
         {strings.start}
       </Button>
 
       {/* One tap to a first scene: an empty box is where a new visitor gives up. */}
       <div role="group" aria-labelledby="seeds-label" className="flex flex-col gap-3 pt-8">
-        <p id="seeds-label" className="text-base text-muted-foreground">
+        <p id="seeds-label" className="text-sm text-foreground/75 ltr:text-xs ltr:uppercase ltr:tracking-[0.3em]">
           {strings.seedsLabel}
         </p>
         {strings.seeds.map((seed) => (
@@ -55,7 +63,7 @@ export function SparkForm({ strings, onStart }: SparkFormProps) {
             key={seed}
             type="button"
             variant="ghost"
-            className="h-auto min-h-12 justify-start whitespace-normal px-4 py-4 text-start text-base font-medium rounded-xl border border-border bg-card/70 transition-all duration-200 hover:-translate-y-0.5 hover:border-mood hover:bg-card hover:shadow-[0_0_24px_-6px_var(--mood)] motion-reduce:hover:translate-y-0"
+            className="liquid-glass h-auto min-h-12 justify-start rounded-2xl bg-foreground/5 px-5 py-4 text-start font-serif text-lg font-light whitespace-normal text-foreground transition-all duration-300 hover:scale-[1.01] hover:bg-foreground/10 hover:shadow-[0_0_30px_rgba(255,255,255,0.12)] motion-reduce:hover:scale-100"
             onClick={() => onStart(seed)}
           >
             {seed}
