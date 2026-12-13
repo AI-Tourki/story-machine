@@ -1,6 +1,6 @@
 # Story Machine
 
-Give a spark (a character, a place, a mood, a first line). The AI writes a scene and offers two or three choices, and the story continues from the one the reader picks. "Read it to me" reads the scene aloud in a human voice (ElevenLabs). Available in English and Arabic.
+Give a spark (a character, a place, a mood, a first line). The AI writes a scene and offers two or three choices, and the story continues from the one the reader picks. "Read it to me" reads the scene aloud in a human voice (ElevenLabs), and the music button plays a background track matched to the scene's mood. Available in English and Arabic.
 
 ## Run it
 
@@ -49,3 +49,4 @@ Every scene costs OpenRouter credits and every read-aloud costs ElevenLabs credi
 - `app/api/speak/route.ts`: `POST { text }` returns the text read aloud as MP3
 - `lib/story/`: the engine's pure logic (validation, prompt, reply format, stream parsing, rate limit), with tests
 - `components/story/sky-backdrop.tsx`: the home screen's sky video (the Stillframe theme); an open story is lit by its mood in CSS
+- `public/music/<mood>.mp3`: one 30-second loop per mood, made once with `node --env-file=.env.local scripts/generate-music.ts` (spends ElevenLabs credits; name moods to redo only those). `hooks/use-mood-music.ts` crossfades between them and lowers them while the voice reads
